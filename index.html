@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuno × FlexiCart — Deal Strategy</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #070F1A;
+  --navy-mid: #0D1F35;
+  --navy-light: #162840;
+  --electric: #00D4FF;
+  --electric-dim: rgba(0,212,255,0.10);
+  --electric-mid: rgba(0,212,255,0.28);
+  --gold: #F5A623;
+  --gold-dim: rgba(245,166,35,0.12);
+  --green: #00E5A0;
+  --green-dim: rgba(0,229,160,0.10);
+  --red: #FF5C6C;
+  --red-dim: rgba(255,92,108,0.10);
+  --text: #E2F0FB;
+  --text-muted: #6B8BAA;
+  --border: rgba(0,212,255,0.12);
+  --card: rgba(13,31,53,0.85);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --sidebar-w: 256px;
+  --topbar-h: 48px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ═══ TOP PROGRESS BAR ═══ */
+.progress-tracker {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0;
+  height: var(--topbar-h);
+  background: rgba(7,15,26,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  z-index: 200;
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 16px;
+}
+
+.pt-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.pt-sections { display: flex; gap: 6px; }
+
+.pt-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+}
+.pt-dot:hover { border-color: var(--electric); color: var(--electric); }
+.pt-dot.active { background: var(--electric-dim); border-color: var(--electric-mid); color: var(--electric); }
+.pt-dot.visited { background: rgba(0,229,160,0.1); border-color: rgba(0,229,160,0.3); color: var(--green); }
+
+.pt-revenue {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 10px;
+  white-space: nowrap;
+}
+.pt-rev-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.pt-rev-value { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--gold); }
+
+.pt-bar-wrap {
+  width: 100px; height: 4px;
+  background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden;
+}
+.pt-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--electric), var(--green)); border-radius: 99px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w);
+  background: rgba(7,15,26,0.97);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  z-index: 300;
+  display: flex; flex-direction: column;
+}
+
+.sidebar-header { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+
+.logo-mark { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.logo-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--electric); display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--navy); flex-shrink: 0;
+}
+.logo-text { font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--text); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.deal-badge { background: var(--electric-dim); border: 1px solid var(--electric-mid); border-radius: 8px; padding: 8px 12px; }
+.deal-badge-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+.deal-badge-value { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--electric); margin-top: 2px; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar-nav::-webkit-scrollbar { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.nav-section-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.12em; font-family: var(--font-mono); padding: 10px 20px 4px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; cursor: pointer;
+  transition: all 0.2s; border-left: 2px solid transparent;
+  color: var(--text-muted); font-size: 12.5px; text-decoration: none;
+}
+.nav-item:hover { color: var(--text); background: rgba(0,212,255,0.04); }
+.nav-item.active { color: var(--electric); border-left-color: var(--electric); background: var(--electric-dim); }
+.nav-item.visited { color: var(--green); }
+.nav-item.visited.active { color: var(--electric); }
+
+.nav-num { font-family: var(--font-mono); font-size: 10px; opacity: 0.5; min-width: 20px; }
+.nav-check { margin-left: auto; color: var(--green); font-size: 11px; opacity: 0; transition: opacity 0.3s; }
+.nav-check.show { opacity: 1; }
+
+.sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+
+.urgency-bar { background: var(--red-dim); border: 1px solid rgba(255,92,108,0.25); border-radius: 8px; padding: 10px 12px; }
+.urgency-label { font-size: 9px; color: var(--red); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+.urgency-days { font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--red); line-height: 1; margin-top: 2px; }
+.urgency-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+.revenue-sidebar { background: var(--gold-dim); border: 1px solid rgba(245,166,35,0.25); border-radius: 8px; padding: 10px 12px; }
+.rev-sidebar-label { font-size: 9px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-mono); }
+.rev-sidebar-val { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--gold); line-height: 1; margin-top: 2px; transition: all 0.3s; }
+.rev-sidebar-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; margin-bottom: 8px; }
+.rev-progress-bar { height: 4px; background: rgba(245,166,35,0.15); border-radius: 99px; overflow: hidden; }
+.rev-progress-fill { height: 100%; width: 0%; background: var(--gold); border-radius: 99px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* ═══ TOAST ═══ */
+.rev-toast {
+  position: fixed; bottom: 32px; right: 32px;
+  background: rgba(13,31,53,0.95); border: 1px solid rgba(245,166,35,0.4);
+  border-radius: 12px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  z-index: 500; transform: translateY(120%); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  backdrop-filter: blur(12px);
+}
+.rev-toast.show { transform: translateY(0); opacity: 1; }
+.rev-toast-icon { font-size: 22px; }
+.rev-toast-title { font-weight: 600; font-size: 13px; color: var(--text); }
+.rev-toast-val { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--gold); margin-top: 1px; }
+
+/* ═══ MAIN ═══ */
+.main {
+  margin-left: var(--sidebar-w);
+  padding-top: var(--topbar-h);
+  min-height: 100vh;
+  position: relative; z-index: 1;
+}
+
+.section { display: none; min-height: calc(100vh - var(--topbar-h)); }
+.section.active { display: block; animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1); }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ═══ HERO / SECTION 0 ═══ */
+#sec0 { position: relative; overflow: hidden; }
+#heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 80px 60px 60px;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--electric); text-transform: uppercase; letter-spacing: 0.18em;
+  margin-bottom: 20px;
+  opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+}
+
+.hero-title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(40px, 5vw, 62px); line-height: 1.0;
+  color: var(--text); margin-bottom: 16px;
+  opacity: 0; animation: fadeUp 0.6s 0.35s forwards;
+}
+
+.electric { color: var(--electric); }
+
+.hero-subtitle {
+  font-size: 16px; color: var(--text-muted);
+  max-width: 540px; line-height: 1.65; margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.6s 0.5s forwards;
+}
+
+.hero-metrics {
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: 10px; margin-bottom: 36px;
+  opacity: 0; animation: fadeUp 0.6s 0.65s forwards;
+}
+
+.hero-metric {
+  background: rgba(13,31,53,0.8); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 14px;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.hero-metric:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+.hm-val { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--electric); }
+.hm-label { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+
+.hero-cta { opacity: 0; animation: fadeUp 0.6s 0.8s forwards; }
+.btn-primary {
+  background: var(--electric); color: var(--navy);
+  border: none; padding: 12px 28px; border-radius: 8px;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; margin-bottom: 12px;
+}
+.btn-primary:hover { background: #33DEFF; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
+.hero-hint { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══ SECTION LAYOUT ═══ */
+.sec-header { padding: 44px 52px 32px; }
+.sec-eyebrow { font-family: var(--font-mono); font-size: 10px; color: var(--electric); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+.sec-title { font-family: var(--font-display); font-weight: 800; font-size: 34px; color: var(--text); margin-bottom: 6px; line-height: 1.1; }
+.sec-sub { font-size: 14px; color: var(--text-muted); max-width: 600px; }
+.sec-h3 { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--text); margin: 28px 0 14px; }
+
+/* ═══ FIT CARDS ═══ */
+.fit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 52px 28px; }
+
+.fit-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; transition: all 0.3s; cursor: default;
+  opacity: 0; animation: fadeUp 0.5s forwards;
+}
+.fit-card[data-delay="0"] { animation-delay: 0.05s; }
+.fit-card[data-delay="1"] { animation-delay: 0.15s; }
+.fit-card[data-delay="2"] { animation-delay: 0.25s; }
+.fit-card[data-delay="3"] { animation-delay: 0.35s; }
+.fit-card[data-delay="4"] { animation-delay: 0.45s; }
+.fit-card[data-delay="5"] { animation-delay: 0.55s; }
+.fit-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+
+.fit-icon { font-size: 20px; margin-bottom: 10px; }
+.fit-label { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+.fit-detail { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+.fit-score { height: 3px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden; }
+.fit-score-bar { height: 100%; background: linear-gradient(90deg, var(--electric), var(--green)); border-radius: 99px; width: 0%; transition: width 1.2s cubic-bezier(0.4,0,0.2,1) 0.6s; }
+
+/* ═══ STRATEGY BANNER ═══ */
+.strategy-banner {
+  margin: 0 52px 28px;
+  background: rgba(0,212,255,0.04); border: 1px solid var(--electric-mid);
+  border-radius: 14px; padding: 24px;
+}
+.sb-label { font-family: var(--font-mono); font-size: 9px; color: var(--electric); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 16px; }
+.sb-phases { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.sb-arrow { font-size: 20px; color: var(--electric); opacity: 0.5; }
+.sb-phase { flex: 1; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.sb-phase.active-phase { background: var(--electric-dim); border-color: var(--electric-mid); }
+.sbp-tag { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.sbp-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 4px; }
+.sbp-detail { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; }
+.green-badge { background: var(--green-dim); border: 1px solid rgba(0,229,160,0.3); color: var(--green); padding: 3px 10px; border-radius: 99px; font-size: 11px; font-family: var(--font-mono); }
+.blue-badge { background: var(--electric-dim); border: 1px solid var(--electric-mid); color: var(--electric); padding: 3px 10px; border-radius: 99px; font-size: 11px; font-family: var(--font-mono); }
+.sb-reasoning { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+
+/* ═══ DISCOVERY GRID ═══ */
+.discovery-grid { padding: 0 52px 52px; }
+.disc-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--text); margin-bottom: 14px; }
+.disc-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.disc-item { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+.disc-item strong { color: var(--text); }
+.disc-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ═══ STAKEHOLDER TABS ═══ */
+.stakeholder-tabs { display: flex; gap: 0; padding: 0 52px 20px; }
+.stab {
+  flex: 1; display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02); cursor: pointer;
+  transition: all 0.2s; margin-right: -1px;
+}
+.stab:first-child { border-radius: 10px 0 0 10px; }
+.stab:last-child { border-radius: 0 10px 10px 0; }
+.stab:hover { background: rgba(255,255,255,0.04); z-index: 1; }
+.stab.active { background: var(--electric-dim); border-color: var(--electric-mid); z-index: 2; }
+
+.stab-avatar { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.priya-av { background: rgba(0,212,255,0.15); color: var(--electric); }
+.david-av { background: rgba(0,229,160,0.15); color: var(--green); }
+.laura-av { background: rgba(245,166,35,0.15); color: var(--gold); }
+
+.stab-name { font-weight: 600; font-size: 13px; color: var(--text); }
+.stab-role { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.stab-panel { display: none; padding: 0 52px 52px; }
+.stab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+.stab-quote { font-size: 15px; font-style: italic; color: var(--text-muted); border-left: 3px solid var(--electric); padding: 12px 20px; margin-bottom: 24px; background: var(--electric-dim); border-radius: 0 8px 8px 0; line-height: 1.6; }
+
+.stab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.stab-pillar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: border-color 0.2s; }
+.stab-pillar:hover { border-color: rgba(0,212,255,0.25); }
+.sp-icon { font-size: 20px; margin-bottom: 8px; }
+.sp-title { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+.sp-body { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; }
+.sp-body strong { color: var(--text); }
+.sp-body em { color: var(--electric); font-style: normal; }
+
+/* ═══ BIG METRICS ═══ */
+.big-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 52px 28px; }
+.big-metric { border-radius: 14px; padding: 22px 20px; border: 1px solid var(--border); background: var(--card); position: relative; overflow: hidden; }
+.big-metric::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.big-metric.electric::before { background: var(--electric); }
+.big-metric.gold::before { background: var(--gold); }
+.big-metric.green::before { background: var(--green); }
+.big-metric.red::before { background: var(--red); }
+.bm-label { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.bm-val { font-family: var(--font-display); font-weight: 800; font-size: 30px; margin-bottom: 4px; }
+.big-metric.electric .bm-val { color: var(--electric); }
+.big-metric.gold .bm-val { color: var(--gold); }
+.big-metric.green .bm-val { color: var(--green); }
+.big-metric.red .bm-val { color: var(--red); }
+.bm-sub { font-size: 11px; color: var(--text-muted); }
+
+/* ═══ TABLES ═══ */
+.table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 0 52px 8px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th { background: var(--navy-light); color: var(--electric); font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0,212,255,0.05); color: var(--text-muted); vertical-align: top; }
+.data-table tr:hover td { background: rgba(0,212,255,0.02); }
+.data-table tr:last-child td { border-bottom: none; }
+.td-hl { color: var(--text); font-weight: 500; }
+.td-good { color: var(--green); font-family: var(--font-mono); }
+.td-bad { color: var(--red); font-family: var(--font-mono); }
+.td-mid { color: var(--gold); font-family: var(--font-mono); }
+.td-electric { color: var(--electric); font-family: var(--font-mono); }
+.total-row td { border-top: 1px solid var(--border); background: rgba(0,212,255,0.03); font-weight: 600; }
+.highlight-row td { background: rgba(0,212,255,0.06) !important; }
+.table-note { padding: 6px 52px 24px; font-size: 11.5px; color: var(--text-muted); font-style: italic; }
+
+/* ═══ CALLOUT ═══ */
+.callout { display: flex; gap: 14px; border-radius: 10px; padding: 16px 20px; margin: 0 52px 24px; }
+.callout-electric { background: var(--electric-dim); border: 1px solid var(--electric-mid); }
+.co-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.co-body { font-size: 12.5px; color: #7DD8F0; line-height: 1.65; }
+.co-body strong { color: var(--text); }
+
+/* ═══ APPROVAL BARS ═══ */
+.approval-chart-container { padding: 0 52px 52px; }
+.ac-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.ac-legend { display: flex; gap: 16px; }
+.acl-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); }
+.acl-dot { width: 10px; height: 10px; border-radius: 50%; }
+.red-dot { background: var(--red); }
+.green-dot { background: var(--green); opacity: 0.7; }
+
+.approval-bars { display: flex; flex-direction: column; gap: 16px; }
+.ab-row { display: flex; align-items: center; gap: 14px; }
+.ab-label { font-size: 12.5px; color: var(--text-muted); min-width: 130px; }
+.ab-track { flex: 1; height: 10px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden; position: relative; }
+.ab-fill-target { position: absolute; top: 0; left: 0; height: 100%; border-radius: 99px; background: var(--green); opacity: 0.35; width: 0%; transition: width 1.4s cubic-bezier(0.4,0,0.2,1); }
+.ab-fill-current { position: absolute; top: 0; left: 0; height: 100%; border-radius: 99px; background: var(--red); width: 0%; transition: width 1s cubic-bezier(0.4,0,0.2,1) 0.2s; }
+.pix-target { background: var(--green) !important; opacity: 0.7 !important; }
+.pix-current { background: var(--green) !important; }
+.ab-vals { display: flex; gap: 6px; min-width: 100px; justify-content: flex-end; align-items: center; }
+.av-cur { color: var(--red); font-family: var(--font-mono); font-size: 12px; }
+.av-pix { color: var(--green); font-family: var(--font-mono); font-size: 12px; }
+.av-tgt { color: var(--green); font-family: var(--font-mono); font-size: 12px; }
+.av-arr { color: var(--text-muted); font-size: 12px; }
+.ab-delta { font-size: 11px; color: var(--text-muted); min-width: 180px; font-family: var(--font-mono); }
+
+/* ═══ OBJECTIONS ═══ */
+.obj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 0 52px 52px; }
+.obj-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; }
+.obj-card:hover { border-color: rgba(0,212,255,0.3); }
+.obj-card-header { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 12px; }
+.obj-av { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.obj-meta { flex: 1; }
+.obj-name { font-weight: 600; font-size: 13px; color: var(--text); }
+.obj-role-tag { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+.obj-chevron { color: var(--text-muted); font-size: 14px; transition: transform 0.3s; }
+.obj-card.open .obj-chevron { transform: rotate(180deg); }
+.obj-quote { font-size: 12.5px; color: var(--text-muted); font-style: italic; padding: 0 18px 14px; line-height: 1.55; border-bottom: 1px solid var(--border); }
+.obj-response-body { display: none; padding: 16px 18px 18px; }
+.obj-card.open .obj-response-body { display: block; animation: fadeUp 0.25s ease; }
+.orb-label { font-family: var(--font-mono); font-size: 9px; color: var(--electric); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; }
+.obj-response-body p { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; }
+.obj-response-body p:last-child { margin-bottom: 0; }
+.obj-response-body strong { color: var(--text); }
+
+/* ═══ RESOURCES ═══ */
+.resources-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 52px 28px; }
+.res-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.res-icon { font-size: 18px; margin-bottom: 8px; }
+.res-title { font-family: var(--font-display); font-weight: 700; font-size: 12.5px; color: var(--text); margin-bottom: 6px; }
+.res-body { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+
+/* ═══ TIMELINE ═══ */
+.timeline-container { padding: 0 52px 52px 72px; position: relative; }
+.timeline-container::before { content: ''; position: absolute; left: 66px; top: 8px; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--electric-mid), transparent); }
+
+.tl-item { display: flex; gap: 20px; position: relative; margin-bottom: 16px; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--electric); border: 2px solid var(--navy); box-shadow: 0 0 10px var(--electric); flex-shrink: 0; margin-top: 18px; margin-left: -6px; }
+.win-dot { background: var(--green); box-shadow: 0 0 14px var(--green); width: 14px; height: 14px; }
+
+.tl-content { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; transition: border-color 0.2s; }
+.tl-content:hover { border-color: rgba(0,212,255,0.3); }
+.win-item .tl-content { border-color: rgba(0,229,160,0.3); }
+
+.tl-week { font-family: var(--font-mono); font-size: 9.5px; color: var(--electric); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.tl-title { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; color: var(--text); margin-bottom: 6px; }
+.tl-body { font-size: 12px; color: var(--text-muted); line-height: 1.55; margin-bottom: 8px; }
+.tl-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag-e { background: var(--electric-dim); color: var(--electric); border: 1px solid var(--electric-mid); font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: var(--font-mono); }
+.tag-g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.3); font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: var(--font-mono); }
+.tag-y { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,166,35,0.3); font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: var(--font-mono); }
+.tag-win { background: rgba(0,229,160,0.15); color: var(--green); border: 1px solid rgba(0,229,160,0.4); font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: var(--font-mono); font-weight: 600; }
+
+/* ═══ RISKS ═══ */
+.risk-list { padding: 0 52px 24px; }
+.risk-item { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px 14px 0; margin-bottom: 10px; transition: border-color 0.2s; overflow: hidden; }
+.risk-item:hover { border-color: rgba(255,92,108,0.25); }
+.risk-sev-bar { width: 4px; border-radius: 0; flex-shrink: 0; }
+.risk-item.high .risk-sev-bar { background: var(--red); }
+.risk-item.medium .risk-sev-bar { background: var(--gold); }
+.risk-item.low .risk-sev-bar { background: var(--green); }
+.risk-body-content { flex: 1; }
+.risk-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.risk-title { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; color: var(--text); }
+.risk-badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; font-family: var(--font-mono); }
+.high-badge { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,92,108,0.3); }
+.med-badge { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,166,35,0.3); }
+.low-badge { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.3); }
+.risk-mitigation { font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+
+/* ═══ WIN DEFINITION ═══ */
+.win-definition { margin: 0 52px 52px; background: rgba(0,229,160,0.06); border: 1px solid rgba(0,229,160,0.25); border-radius: 12px; padding: 22px 24px; }
+.wd-label { font-family: var(--font-mono); font-size: 9px; color: var(--green); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 14px; }
+.wd-items { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.wd-item { font-size: 13px; color: var(--green); }
+.wd-thesis { font-size: 13px; color: var(--text-muted); font-style: italic; border-top: 1px solid rgba(0,229,160,0.15); padding-top: 14px; line-height: 1.6; }
+
+/* ═══ EMAILS ═══ */
+.email-tabs { display: flex; gap: 8px; padding: 0 52px 20px; }
+.etab { padding: 9px 20px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-muted); font-family: var(--font-body); font-size: 12.5px; cursor: pointer; transition: all 0.2s; }
+.etab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.etab.active { background: var(--electric-dim); border-color: var(--electric-mid); color: var(--electric); }
+
+.email-panel { display: none; padding: 0 52px 28px; }
+.email-panel.active { display: block; animation: fadeUp 0.3s ease; }
+
+.email-composer { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.ec-field { display: flex; align-items: baseline; gap: 12px; padding: 10px 18px; border-bottom: 1px solid rgba(0,212,255,0.06); }
+.ec-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; min-width: 50px; }
+.ec-val { font-size: 13px; color: var(--text); }
+.ec-divider { height: 1px; background: var(--border); }
+.ec-body {
+  padding: 20px 20px;
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75;
+  color: var(--text-muted); white-space: pre-wrap;
+  min-height: 320px; outline: none;
+  transition: background 0.2s;
+}
+.ec-body:focus { background: rgba(0,212,255,0.02); color: var(--text); }
+.ec-actions { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border); }
+.ec-btn-copy { padding: 8px 16px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.ec-btn-copy:hover { border-color: var(--electric); color: var(--electric); }
+.ec-btn-send { padding: 8px 16px; border: none; border-radius: 6px; background: var(--green); color: var(--navy); font-family: var(--font-display); font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.ec-btn-send:hover { background: #33EDB5; }
+.ec-btn-send.sent { background: rgba(0,229,160,0.2); color: var(--green); border: 1px solid rgba(0,229,160,0.4); }
+
+.send-status { display: flex; gap: 16px; padding: 0 52px 52px; align-items: center; }
+.ss-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+.ss-dot { width: 10px; height: 10px; border-radius: 50%; }
+.ss-dot.pending { background: rgba(255,255,255,0.1); border: 1px solid var(--border); }
+.ss-dot.sent { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+.electric-text { color: var(--electric); font-family: var(--font-mono); }
+
+/* ═══ DEAL OVERLAY ═══ */
+.deal-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  background: rgba(7,15,26,0.92);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(12px);
+}
+.deal-overlay-content { text-align: center; padding: 48px; }
+.deal-overlay-emoji { font-size: 72px; margin-bottom: 16px; display: block; animation: bounce 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes bounce { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+.deal-overlay-title { font-family: var(--font-display); font-weight: 800; font-size: 64px; color: var(--green); margin-bottom: 8px; }
+.deal-overlay-sub { font-family: var(--font-mono); font-size: 14px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 32px; }
+.deal-overlay-metrics { display: flex; gap: 32px; justify-content: center; margin-bottom: 36px; }
+.dom { font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--electric); }
+.deal-overlay-close { padding: 12px 32px; border: none; border-radius: 10px; background: var(--electric); color: var(--navy); font-family: var(--font-display); font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; }
+.deal-overlay-close:hover { background: #33DEFF; }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS TRACKER BAR (top) -->
+<div class="progress-tracker" id="progressTracker">
+  <div class="pt-label">Deal Progress</div>
+  <div class="pt-sections">
+    <div class="pt-dot active" data-section="0" title="Overview">1</div>
+    <div class="pt-dot" data-section="1" title="Qualification">2</div>
+    <div class="pt-dot" data-section="2" title="Stakeholders">3</div>
+    <div class="pt-dot" data-section="3" title="Financials">4</div>
+    <div class="pt-dot" data-section="4" title="Approval Rates">5</div>
+    <div class="pt-dot" data-section="5" title="Objections">6</div>
+    <div class="pt-dot" data-section="6" title="90-Day Plan">7</div>
+    <div class="pt-dot" data-section="7" title="Risks">8</div>
+    <div class="pt-dot" data-section="8" title="Emails">9</div>
+  </div>
+  <div class="pt-revenue">
+    <span class="pt-rev-label">Yuno Revenue Unlocked</span>
+    <span class="pt-rev-value" id="revCounter">$0</span>
+  </div>
+  <div class="pt-bar-wrap"><div class="pt-bar-fill" id="ptBarFill"></div></div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <div class="logo-icon">Y</div>
+      <div class="logo-text">Yuno × FlexiCart</div>
+    </div>
+    <div class="deal-badge">
+      <div class="deal-badge-label">3-Year TCV Target</div>
+      <div class="deal-badge-value">$4–8M</div>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" data-section="0"><span class="nav-num">00</span><span>Executive Summary</span><span class="nav-check" id="chk0">✓</span></a>
+    <div class="nav-section-label">Strategy</div>
+    <a class="nav-item" data-section="1"><span class="nav-num">01</span><span>Deal Qualification</span><span class="nav-check" id="chk1"></span></a>
+    <a class="nav-item" data-section="2"><span class="nav-num">02</span><span>Stakeholder Strategy</span><span class="nav-check" id="chk2"></span></a>
+    <div class="nav-section-label">Commercial</div>
+    <a class="nav-item" data-section="3"><span class="nav-num">03</span><span>Financial Model</span><span class="nav-check" id="chk3"></span></a>
+    <a class="nav-item" data-section="4"><span class="nav-num">04</span><span>Approval Rate Analysis</span><span class="nav-check" id="chk4"></span></a>
+    <div class="nav-section-label">Execution</div>
+    <a class="nav-item" data-section="5"><span class="nav-num">05</span><span>Objection Handling</span><span class="nav-check" id="chk5"></span></a>
+    <a class="nav-item" data-section="6"><span class="nav-num">06</span><span>90-Day Deal Plan</span><span class="nav-check" id="chk6"></span></a>
+    <a class="nav-item" data-section="7"><span class="nav-num">07</span><span>Risk Register</span><span class="nav-check" id="chk7"></span></a>
+    <div class="nav-section-label">Close</div>
+    <a class="nav-item" data-section="8"><span class="nav-num">08</span><span>📧 Send Deal Emails</span><span class="nav-check" id="chk8"></span></a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="urgency-bar">
+      <div class="urgency-label">⚠ dLocal Expiry</div>
+      <div class="urgency-days" id="daysCounter">90</div>
+      <div class="urgency-sub">days until contract deadline</div>
+    </div>
+    <div class="revenue-sidebar" id="revSidebar">
+      <div class="rev-sidebar-label">Yuno Revenue Unlocked</div>
+      <div class="rev-sidebar-val" id="revSidebarVal">$0</div>
+      <div class="rev-sidebar-sub">as you explore this deck</div>
+      <div class="rev-progress-bar"><div class="rev-progress-fill" id="revFill"></div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- REVENUE UNLOCK TOAST -->
+<div class="rev-toast" id="revToast">
+  <div class="rev-toast-icon">💰</div>
+  <div class="rev-toast-content">
+    <div class="rev-toast-title" id="revToastTitle">Section Unlocked!</div>
+    <div class="rev-toast-val" id="revToastVal">+$0</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="mainContent">
+
+  <!-- ── 0: OVERVIEW ── -->
+  <section class="section active" id="sec0">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Senior AE Deal Package · Confidential · Feb 2026</div>
+      <div class="hero-title">Win <span class="electric">FlexiCart</span><br>Before Day 90.</div>
+      <div class="hero-subtitle">Yuno replaces dLocal & PayU across 10 countries — Stripe stays intact. $2M net Year 1 impact. Contract signature before dLocal expires.</div>
+      <div class="hero-metrics">
+        <div class="hero-metric" data-val="840" data-suffix="M GMV">
+          <div class="hm-val">$<span class="count-up" data-target="840">0</span>M</div>
+          <div class="hm-label">Annual GMV</div>
+        </div>
+        <div class="hero-metric" data-val="118" data-suffix="M Phase 1">
+          <div class="hm-val">$<span class="count-up" data-target="118">0</span>M</div>
+          <div class="hm-label">Phase 1 Scope</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val">~$<span class="count-up" data-target="2">0</span>M</div>
+          <div class="hm-label">Net Year 1 Impact</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val"><span class="count-up" data-target="18">0</span>%</div>
+          <div class="hm-label">Churn from Pay Fails</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val"><span class="count-up" data-target="40">0</span>%</div>
+          <div class="hm-label">YoY GMV Growth</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hm-val"><span class="count-up" data-target="90">0</span></div>
+          <div class="hm-label">Days to Close</div>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="goToSection(1)">Explore Deal Strategy →</button>
+        <div class="hero-hint">Navigate with sidebar · Each section unlocks Yuno revenue</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 1: QUALIFICATION ── -->
+  <section class="section" id="sec1">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 01</div>
+      <div class="sec-title">Deal Qualification</div>
+      <div class="sec-sub">Is FlexiCart the right deal? What's our entry strategy?</div>
+    </div>
+    <div class="fit-grid">
+      <div class="fit-card" data-delay="0">
+        <div class="fit-icon">✅</div>
+        <div class="fit-label">Multi-PSP Complexity</div>
+        <div class="fit-detail">3 separate integrations (Stripe, dLocal, PayU) across 18 countries. 3 codebases. 3 PCI audits. 3 reconciliation processes. This is exactly the problem orchestration solves.</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:95%"></div></div>
+      </div>
+      <div class="fit-card" data-delay="1">
+        <div class="fit-icon">✅</div>
+        <div class="fit-label">Active Approval Rate Pain</div>
+        <div class="fit-detail">Mexico 68%, Colombia 65%, Argentina 61%. dLocal says "that's normal." It's not — it's cross-border processing, which Yuno fixes with local acquiring.</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:98%"></div></div>
+      </div>
+      <div class="fit-card" data-delay="2">
+        <div class="fit-icon">✅</div>
+        <div class="fit-label">Payment-Failure Churn</div>
+        <div class="fit-detail">18% of subscriber churn from failed recurring payments. Smart retry + local routing = direct churn reduction. Resonates with both Priya (approval rates) and Laura (cost).</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:90%"></div></div>
+      </div>
+      <div class="fit-card" data-delay="3">
+        <div class="fit-icon">⚡</div>
+        <div class="fit-label">Genuine 90-Day Urgency</div>
+        <div class="fit-detail">dLocal contract expires in 90 days. CFO-mandated payments review. This is real urgency — not manufactured. The window is open right now.</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:100%"></div></div>
+      </div>
+      <div class="fit-card" data-delay="4">
+        <div class="fit-icon">📈</div>
+        <div class="fit-label">Compounding Growth</div>
+        <div class="fit-detail">$840M GMV at 40% YoY. By Year 3: ~$1.6B. Yuno's orchestration fee compounds with every dollar of growth — this is a $4–8M TCV deal.</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:88%"></div></div>
+      </div>
+      <div class="fit-card" data-delay="5">
+        <div class="fit-icon">🎯</div>
+        <div class="fit-label">Engineering Bandwidth Constraint</div>
+        <div class="fit-detail">22-person dev team stretched thin. Reducing from 3 integrations to 1 frees ~2 FTE-equivalents. New markets: 4 months → 2–3 weeks. David's ROI story.</div>
+        <div class="fit-score"><div class="fit-score-bar" style="width:85%"></div></div>
+      </div>
+    </div>
+
+    <div class="strategy-banner">
+      <div class="sb-label">RECOMMENDED STRATEGY</div>
+      <div class="sb-phases">
+        <div class="sb-phase active-phase">
+          <div class="sbp-tag">Phase 1 — NOW</div>
+          <div class="sbp-title">LatAm + SEA Optimization</div>
+          <div class="sbp-detail">Replace dLocal & PayU · $118M GMV · 10 countries · Stripe untouched</div>
+          <div class="sbp-badge green-badge">Entry Point ✓</div>
+        </div>
+        <div class="sb-arrow">→</div>
+        <div class="sb-phase">
+          <div class="sbp-tag">Phase 2 — Month 9+</div>
+          <div class="sbp-title">North America Expansion</div>
+          <div class="sbp-detail">Once ROI proven · $655M+ GMV · Right-of-first-negotiation in contract</div>
+          <div class="sbp-badge blue-badge">TBD after proof</div>
+        </div>
+      </div>
+      <div class="sb-reasoning">Laura (CFO) explicitly said "don't touch Stripe." David trusts Stripe's API. Starting with LatAm/SEA wins Laura's budget, reduces David's risk, and gives Priya a fast approval rate win — all before the dLocal deadline.</div>
+    </div>
+
+    <div class="discovery-grid">
+      <div class="disc-title">Critical Discovery Questions</div>
+      <div class="disc-items">
+        <div class="disc-item"><span class="disc-icon">🔍</span><div><strong>Payment method mix in Brazil</strong> — % PIX vs. cards? If PIX-heavy, card approval upside is smaller. Changes the financial model.</div></div>
+        <div class="disc-item"><span class="disc-icon">📋</span><div><strong>dLocal exit terms</strong> — Early termination penalties? Ask: "Clean break or penalties?"</div></div>
+        <div class="disc-item"><span class="disc-icon">💳</span><div><strong>Stripe volume commitments</strong> — Minimum spend? Affects Phase 2 timing and economics.</div></div>
+        <div class="disc-item"><span class="disc-icon">🏗️</span><div><strong>Tokenization architecture</strong> — How is recurring billing implemented? Determines migration complexity.</div></div>
+        <div class="disc-item"><span class="disc-icon">📊</span><div><strong>Fraud & chargeback rates</strong> — If >0.8%, 3DS2 SLA has additional ROI. Changes the value story.</div></div>
+        <div class="disc-item"><span class="disc-icon">🚀</span><div><strong>Series C timeline</strong> — Rumored Q2 close. Position deal as "clean unit economics before fundraising."</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 2: STAKEHOLDERS ── -->
+  <section class="section" id="sec2">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 02</div>
+      <div class="sec-title">Stakeholder Strategy</div>
+      <div class="sec-sub">Three stakeholders. Three deals to win. Click each to see the tailored pitch.</div>
+    </div>
+
+    <div class="stakeholder-tabs">
+      <button class="stab active" data-stab="priya">
+        <div class="stab-avatar priya-av">PK</div>
+        <div class="stab-info"><div class="stab-name">Priya Kapoor</div><div class="stab-role">Champion</div></div>
+      </button>
+      <button class="stab" data-stab="david">
+        <div class="stab-avatar david-av">DC</div>
+        <div class="stab-info"><div class="stab-name">David Chen</div><div class="stab-role">Gatekeeper</div></div>
+      </button>
+      <button class="stab" data-stab="laura">
+        <div class="stab-avatar laura-av">LM</div>
+        <div class="stab-info"><div class="stab-name">Laura Mendes</div><div class="stab-role">Economic Buyer</div></div>
+      </button>
+    </div>
+
+    <div class="stab-panel active" id="stab-priya">
+      <div class="stab-quote">"Can you actually improve our approval rates in Mexico and Colombia? dLocal keeps saying 68% is industry standard."</div>
+      <div class="stab-grid">
+        <div class="stab-pillar">
+          <div class="sp-icon">🎯</div>
+          <div class="sp-title">Her #1 Priority</div>
+          <div class="sp-body">Approval rate optimization. 14 months of "that's normal for cross-border" has her ready to switch. She just needs proof Yuno can actually deliver — not promises.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">⚡</div>
+          <div class="sp-title">The Core Message</div>
+          <div class="sp-body">68% in Mexico is normal <em>for cross-border merchants</em>. Yuno connects FlexiCart to <strong>locally-domiciled acquirers</strong> — Mexican banks trust local entities. That's the structural fix dLocal cannot offer.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🛡️</div>
+          <div class="sp-title">Her Concern</div>
+          <div class="sp-body">Migration risk. "We can't afford downtime." Answer: shadow mode for 2–4 weeks before any live traffic switches. She controls every go/no-go decision.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🏆</div>
+          <div class="sp-title">The Close</div>
+          <div class="sp-body">Offer <strong>contractual approval rate SLAs with fee credits</strong> if missed. dLocal offers "improvement projects." Ask dLocal to match our SLA guarantee in writing. They won't.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stab-panel" id="stab-david">
+      <div class="stab-quote">"Why should I rip out integrations that took years to build? Stripe's orchestration pitch means we keep the API we know."</div>
+      <div class="stab-grid">
+        <div class="stab-pillar">
+          <div class="sp-icon">⚙️</div>
+          <div class="sp-title">His #1 Priority</div>
+          <div class="sp-body">Developer experience and team bandwidth. 22 engineers stretched thin. He needs to know Yuno is worth 15–20 dev-days — and that Stripe's "free" orchestration isn't actually neutral.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🔑</div>
+          <div class="sp-title">The Core Message</div>
+          <div class="sp-body"><strong>Yuno doesn't rip out Stripe.</strong> Phase 1 replaces dLocal and PayU only. Stripe stays live. Zero North American code touched. Then: Stripe is a PSP — its orchestration routes to its own rails. Yuno is <em>pure software</em>. We're neutral.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">💡</div>
+          <div class="sp-title">ROI for His Team</div>
+          <div class="sp-body">2 fewer codebases. 2 fewer PCI audits. Reconciliation from 3 dashboards → 1. New markets: 3–4 months → 2–3 weeks. ~2 FTE-equivalents freed up.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🏆</div>
+          <div class="sp-title">The Close</div>
+          <div class="sp-body">Week 1: <strong>live sandbox routing demo</strong> with our SE. Show a Mexican transaction going to a local acquirer vs. cross-border. He built payment systems — he'll understand immediately. Let the API speak, don't sell.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stab-panel" id="stab-laura">
+      <div class="stab-quote">"How much money do you save us, and how fast? I need a path to 2.5% of GMV. Don't tell me to rip out Stripe."</div>
+      <div class="stab-grid">
+        <div class="stab-pillar">
+          <div class="sp-icon">💰</div>
+          <div class="sp-title">Her #1 Priority</div>
+          <div class="sp-body">Unit economics for Series C. Processing at 3.1% of GMV. Target: 2.5%. She needs cost savings now, not approval rate theory — but the combined story is $2M net Year 1.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">📊</div>
+          <div class="sp-title">The Core Message</div>
+          <div class="sp-body"><strong>Phase 1 doesn't touch Stripe.</strong> LatAm/SEA only. Year 1: ~$2M net impact ($1M cost savings + $0.9M recovered revenue + $0.5M churn reduction, minus ~$590K Yuno fees). Full payback before Series C closes.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🛡️</div>
+          <div class="sp-title">Her Concern</div>
+          <div class="sp-body">Migration risk to her budget and timeline. Answer: 90-day exit clause. ~15–20 engineering days total. Conservative ROI model. And position this as a <em>Series C story</em> — clean unit economics heading into fundraising.</div>
+        </div>
+        <div class="stab-pillar">
+          <div class="sp-icon">🏆</div>
+          <div class="sp-title">The Close</div>
+          <div class="sp-body">Week 2: <strong>Yuno VP/CEO 30-min call with Laura</strong> — CFO-to-CFO. She needs to trust Yuno's stability. Frame the deal as: "Investors will ask why you're losing 35% of Mexican customers at checkout. This fixes it."</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 3: FINANCIALS ── -->
+  <section class="section" id="sec3">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 03</div>
+      <div class="sec-title">Financial Impact Model</div>
+      <div class="sec-sub">Phase 1: LatAm + SEA · $118M GMV · Stripe untouched · All assumptions explicit</div>
+    </div>
+
+    <div class="big-metrics">
+      <div class="big-metric electric animated-metric" data-target="1023">
+        <div class="bm-label">Cost Savings Y1</div>
+        <div class="bm-val">$<span class="bm-count" data-target="1023">0</span>K</div>
+        <div class="bm-sub">On existing $118M GMV</div>
+      </div>
+      <div class="big-metric gold animated-metric" data-target="872">
+        <div class="bm-label">Recovered Platform Rev</div>
+        <div class="bm-val">$<span class="bm-count" data-target="872">0</span>K</div>
+        <div class="bm-sub">From approval rate gains</div>
+      </div>
+      <div class="big-metric green animated-metric" data-target="504">
+        <div class="bm-label">Churn Reduction</div>
+        <div class="bm-val">$<span class="bm-count" data-target="504">0</span>K</div>
+        <div class="bm-sub">Smart retry optimization</div>
+      </div>
+      <div class="big-metric red animated-metric" data-target="2000">
+        <div class="bm-label">Net Y1 Impact</div>
+        <div class="bm-val">~$<span class="bm-count" data-target="2">0</span>M</div>
+        <div class="bm-sub">After ~$590K Yuno fees</div>
+      </div>
+    </div>
+
+    <h3 class="sec-h3">Processing Cost Comparison — LatAm + SEA</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Market</th><th>GMV</th><th>Current Rate</th><th>dLocal Rumored Discount</th><th>Yuno Rate</th><th>Current Cost</th><th>Yuno Cost</th><th>Savings</th></tr></thead>
+        <tbody>
+          <tr><td class="td-hl">Brazil</td><td>$46M</td><td class="td-bad">3.30%</td><td class="td-mid">3.40%*</td><td class="td-good">2.54%</td><td>$1,520K</td><td>$1,170K</td><td class="td-good">+$350K</td></tr>
+          <tr><td class="td-hl">Mexico</td><td>$22M</td><td class="td-bad">3.73%</td><td class="td-mid">3.70%*</td><td class="td-good">2.82%</td><td>$820K</td><td>$620K</td><td class="td-good">+$200K</td></tr>
+          <tr><td class="td-hl">Colombia</td><td>$8M</td><td class="td-bad">4.25%</td><td class="td-mid">~3.90%</td><td class="td-good">3.19%</td><td>$340K</td><td>$255K</td><td class="td-good">+$85K</td></tr>
+          <tr><td class="td-hl">Argentina</td><td>$5M</td><td class="td-bad">4.60%</td><td class="td-mid">~4.20%</td><td class="td-good">3.70%</td><td>$230K</td><td>$185K</td><td class="td-good">+$45K</td></tr>
+          <tr><td class="td-hl">Chile</td><td>$3M</td><td class="td-bad">4.67%</td><td class="td-mid">~4.20%</td><td class="td-good">3.43%</td><td>$140K</td><td>$103K</td><td class="td-good">+$37K</td></tr>
+          <tr><td class="td-hl">Indonesia</td><td>$20M</td><td class="td-bad">4.00%</td><td class="td-mid">N/A</td><td class="td-good">3.10%</td><td>$800K</td><td>$620K</td><td class="td-good">+$180K</td></tr>
+          <tr><td class="td-hl">Singapore</td><td>$9M</td><td class="td-bad">4.00%</td><td class="td-mid">N/A</td><td class="td-good">3.10%</td><td>$360K</td><td>$279K</td><td class="td-good">+$81K</td></tr>
+          <tr><td class="td-hl">Thailand</td><td>$5M</td><td class="td-bad">4.00%</td><td class="td-mid">N/A</td><td class="td-good">3.10%</td><td>$200K</td><td>$155K</td><td class="td-good">+$45K</td></tr>
+          <tr class="total-row"><td><strong>TOTAL</strong></td><td><strong>$118M</strong></td><td class="td-bad"><strong>3.74%</strong></td><td class="td-mid">—</td><td class="td-good"><strong>2.87%</strong></td><td><strong>$4,410K</strong></td><td><strong>$3,387K</strong></td><td class="td-good"><strong>+$1,023K</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-note">*dLocal rumored to discount Brazil cards → 3.4%, Mexico cards → 3.7%. Even then, Yuno is cheaper — and dLocal's discount does nothing for approval rates.</div>
+
+    <h3 class="sec-h3">3-Year Financial Summary</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Impact Category</th><th>Year 1</th><th>Year 3 (with GMV growth)</th></tr></thead>
+        <tbody>
+          <tr><td class="td-hl">Processing cost savings</td><td class="td-good">$1,023K</td><td class="td-good">$2,100K</td></tr>
+          <tr><td class="td-hl">Recovered platform revenue (approval rates)</td><td class="td-good">$872K</td><td class="td-good">$1,800K</td></tr>
+          <tr><td class="td-hl">Churn reduction (retry optimization)</td><td class="td-good">$504K</td><td class="td-good">$1,100K</td></tr>
+          <tr><td class="td-hl">Engineering savings (2 fewer integrations)</td><td class="td-good">$200K</td><td class="td-good">$400K</td></tr>
+          <tr class="total-row"><td><strong>Total Gross Impact</strong></td><td class="td-good"><strong>$2,599K</strong></td><td class="td-good"><strong>$5,400K</strong></td></tr>
+          <tr><td class="td-hl">Yuno Orchestration Fee (0.5% est.)</td><td class="td-bad">−$590K</td><td class="td-bad">−$1,200K</td></tr>
+          <tr class="total-row highlight-row"><td><strong>NET IMPACT TO FLEXICART</strong></td><td class="td-electric"><strong>~$2.0M</strong></td><td class="td-electric"><strong>~$4.2M</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── 4: APPROVAL RATES ── -->
+  <section class="section" id="sec4">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 04</div>
+      <div class="sec-title">Approval Rate Analysis</div>
+      <div class="sec-sub">The structural problem dLocal cannot fix with a discount — and how Yuno solves it.</div>
+    </div>
+
+    <div class="callout callout-electric">
+      <div class="co-icon">⚡</div>
+      <div class="co-body"><strong>The Root Cause:</strong> dLocal routes FlexiCart's LatAm transactions cross-border (through their US entity). Mexican, Colombian, and Brazilian issuing banks trust local acquirers far more than foreign ones — they apply extra scrutiny to cross-border transactions. Yuno connects FlexiCart to locally-domiciled acquirers in each market. Issuers treat local acquirers like local businesses. That's the fix.</div>
+    </div>
+
+    <div class="approval-chart-container">
+      <div class="ac-header">
+        <h3 class="sec-h3" style="margin:0">Current vs. Yuno Target — Card Approval Rates</h3>
+        <div class="ac-legend">
+          <div class="acl-item"><div class="acl-dot red-dot"></div>Current (cross-border)</div>
+          <div class="acl-item"><div class="acl-dot green-dot"></div>Yuno Target (local acquiring)</div>
+        </div>
+      </div>
+      <div class="approval-bars" id="approvalBars">
+        <div class="ab-row" data-current="68" data-target="82" data-market="Mexico">
+          <div class="ab-label">Mexico (cards)</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">68%</span><span class="av-arr">→</span><span class="av-tgt">82%</span></div>
+          <div class="ab-delta">+14pp · +$207K platform rev</div>
+        </div>
+        <div class="ab-row" data-current="65" data-target="80" data-market="Colombia">
+          <div class="ab-label">Colombia</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">65%</span><span class="av-arr">→</span><span class="av-tgt">80%</span></div>
+          <div class="ab-delta">+15pp · +$82K platform rev</div>
+        </div>
+        <div class="ab-row" data-current="72" data-target="84" data-market="Brazil (cards)">
+          <div class="ab-label">Brazil (cards)</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">72%</span><span class="av-arr">→</span><span class="av-tgt">84%</span></div>
+          <div class="ab-delta">+12pp · +$414K platform rev</div>
+        </div>
+        <div class="ab-row pix-row" data-current="96" data-target="96" data-market="Brazil (PIX)">
+          <div class="ab-label">Brazil (PIX) ✓</div>
+          <div class="ab-track"><div class="ab-fill-target pix-target"></div><div class="ab-fill-current pix-current"></div></div>
+          <div class="ab-vals"><span class="av-pix">96%</span><span class="av-arr">→</span><span class="av-pix">96%</span></div>
+          <div class="ab-delta" style="color:#00E5A0">Already excellent · No change needed</div>
+        </div>
+        <div class="ab-row" data-current="61" data-target="74" data-market="Argentina">
+          <div class="ab-label">Argentina</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">61%</span><span class="av-arr">→</span><span class="av-tgt">74%</span></div>
+          <div class="ab-delta">+13pp · +$49K platform rev</div>
+        </div>
+        <div class="ab-row" data-current="74" data-target="82" data-market="Indonesia">
+          <div class="ab-label">Indonesia</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">74%</span><span class="av-arr">→</span><span class="av-tgt">82%</span></div>
+          <div class="ab-delta">+8pp · +$97K platform rev</div>
+        </div>
+        <div class="ab-row" data-current="71" data-target="78" data-market="Thailand">
+          <div class="ab-label">Thailand</div>
+          <div class="ab-track"><div class="ab-fill-target"></div><div class="ab-fill-current"></div></div>
+          <div class="ab-vals"><span class="av-cur">71%</span><span class="av-arr">→</span><span class="av-tgt">78%</span></div>
+          <div class="ab-delta">+7pp · +$23K platform rev</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5: OBJECTIONS ── -->
+  <section class="section" id="sec5">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 05</div>
+      <div class="sec-title">Objection Handling</div>
+      <div class="sec-sub">Click each card to reveal the response. Never dismiss competitor strengths — acknowledge and reframe.</div>
+    </div>
+
+    <div class="obj-grid">
+      <div class="obj-card" id="oc-david">
+        <div class="obj-card-header">
+          <div class="obj-av david-av">DC</div>
+          <div class="obj-meta"><div class="obj-name">David Chen — CTO</div><div class="obj-role-tag">Technical Gatekeeper</div></div>
+          <div class="obj-chevron">▼</div>
+        </div>
+        <div class="obj-quote">"Stripe is offering orchestration for free and we love their API. Why migrate to Yuno?"</div>
+        <div class="obj-response-body">
+          <div class="orb-label">↳ Response</div>
+          <p><strong>Stripe's API is excellent — I won't argue that.</strong> But Stripe's orchestration is a PSP feature, not neutral software. When Yuno routes a transaction, we optimize for FlexiCart's approval rate and cost. When Stripe routes, they optimize for their own network economics. That's not a conspiracy — it's their business model.</p>
+          <p>Concrete problem: Stripe's orchestration has <strong>no local acquiring in LatAm</strong>. You'd still need dLocal or a replacement for Brazil/Mexico — still three vendors, three codebases, three PCI audits. The "free" is a retention play to keep your $655M on their rails.</p>
+          <p><strong>Ask Stripe this:</strong> "What local acquirers do you connect to in Mexico? What approval rate SLAs do you offer?" Watch what happens.</p>
+        </div>
+      </div>
+
+      <div class="obj-card" id="oc-laura">
+        <div class="obj-card-header">
+          <div class="obj-av laura-av">LM</div>
+          <div class="obj-meta"><div class="obj-name">Laura Mendes — CFO</div><div class="obj-role-tag">Economic Buyer</div></div>
+          <div class="obj-chevron">▼</div>
+        </div>
+        <div class="obj-quote">"ROI doesn't justify migration effort. These integrations work. What if something breaks?"</div>
+        <div class="obj-response-body">
+          <div class="orb-label">↳ Response</div>
+          <p>The integrations that "work" are declining <strong>27–39% of customers who want to pay</strong>. That's not working — it's leaking. But migration risk is real, which is exactly why we de-risk it: Yuno runs in shadow mode for 2–4 weeks before any live traffic switches.</p>
+          <p><strong>90-day termination-for-cause clause</strong> — if we miss migration KPIs, you exit with zero penalty. Engineering exposure: 15–20 person-days. That's it.</p>
+          <p>At <strong>$2M net Year 1 impact vs. ~$590K in Yuno fees</strong>, the payback lands before your Series C closes. Investors will ask why you're losing 35% of Mexican customers at checkout — this is the answer.</p>
+        </div>
+      </div>
+
+      <div class="obj-card" id="oc-priya">
+        <div class="obj-card-header">
+          <div class="obj-av priya-av">PK</div>
+          <div class="obj-meta"><div class="obj-name">Priya Kapoor — VP Payments</div><div class="obj-role-tag">Champion</div></div>
+          <div class="obj-chevron">▼</div>
+        </div>
+        <div class="obj-quote">"dLocal is promising approval rate improvements if we renew. How do I know Yuno actually delivers?"</div>
+        <div class="obj-response-body">
+          <div class="orb-label">↳ Response</div>
+          <p>dLocal's promise is structurally impossible to keep. They route cross-border — through their US entity — and Mexican issuing banks trust foreign acquirers less. <strong>A discount doesn't fix the routing architecture.</strong></p>
+          <p>Yuno connects FlexiCart to locally-domiciled acquirers in Mexico — entities registered with CNBV that issuers treat like local businesses. That's a different acquiring relationship, not a configuration change.</p>
+          <p><strong>Two offers:</strong> Reference calls with two Yuno LatAm customers who made this exact migration. And <strong>contractual approval rate SLAs with fee credits</strong> if we miss them. Ask dLocal to put the same thing in writing. They won't.</p>
+        </div>
+      </div>
+
+      <div class="obj-card" id="oc-dlocal">
+        <div class="obj-card-header">
+          <div class="obj-av" style="background:rgba(255,92,108,0.15);color:#FF5C6C;">dL</div>
+          <div class="obj-meta"><div class="obj-name">dLocal AM (backchannel)</div><div class="obj-role-tag">Competitive Threat</div></div>
+          <div class="obj-chevron">▼</div>
+        </div>
+        <div class="obj-quote">"Yuno is younger than Stripe or dLocal. What if they get acquired or run out of funding?"</div>
+        <div class="obj-response-body">
+          <div class="orb-label">↳ Response</div>
+          <p>Fair question — deserves a direct answer. Yuno is well-funded with strong investors and growing enterprise TPV. I won't claim Stripe's balance sheet because that would be dishonest.</p>
+          <p>But the real risk isn't acquisition — it's <strong>data portability</strong>. If anything happened to Yuno, payment data, tokenization, and routing configs travel with FlexiCart. Our APIs are documented and your data is yours.</p>
+          <p>dLocal is a publicly traded company under margin pressure. <strong>14 months of "that's normal for cross-border merchants"</strong> is the answer of a vendor that stopped working for your business. The real risk: going into Series C fundraising while losing 35% of Mexican customers at checkout.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 6: 90-DAY PLAN ── -->
+  <section class="section" id="sec6">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 06</div>
+      <div class="sec-title">90-Day Deal Plan</div>
+      <div class="sec-sub">Week-by-week from today to contract signature before dLocal expires.</div>
+    </div>
+
+    <div class="resources-grid">
+      <div class="res-card"><div class="res-icon">⚙️</div><div class="res-title">Solutions Engineer — Week 1</div><div class="res-body">LatAm local acquiring experience required. Live routing demo for David. Most important resource request.</div></div>
+      <div class="res-card"><div class="res-icon">👔</div><div class="res-title">Executive Sponsor — Week 2</div><div class="res-body">Yuno VP or CEO for 30-min CFO call with Laura. Series C positioning. Not a product demo.</div></div>
+      <div class="res-card"><div class="res-icon">📞</div><div class="res-title">Customer References — Wk 2–3</div><div class="res-body">Two LatAm subscription merchants who migrated from cross-border PSP. Ideally told "that's normal" before switching.</div></div>
+      <div class="res-card"><div class="res-icon">🔒</div><div class="res-title">Security Package — Week 2</div><div class="res-body">SOC 2 Type II · PCI-DSS Level 1 · Pentest summary · GDPR/LGPD data residency. Have these ready before David asks.</div></div>
+    </div>
+
+    <div class="timeline-container">
+      <div class="tl-item" data-week="Days 1–5">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Days 1–5</div>
+          <div class="tl-title">Internal Prep + First Outreach</div>
+          <div class="tl-body">Brief SE on FlexiCart architecture. Send Priya pre-read. Book Technical Deep-Dive with David. Book Financial Model Review with Priya + Laura.</div>
+          <div class="tl-tags"><span class="tag-e">AE + SE</span><span class="tag-g">Pre-read sent</span></div>
+        </div>
+      </div>
+      <div class="tl-item" data-week="Week 1">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Week 1</div>
+          <div class="tl-title">Technical Deep-Dive + Financial Model Review</div>
+          <div class="tl-body">2-hour technical session with David + SE. Live routing demo. Document concerns, get effort estimate. Separate session with Priya + Laura on financial model.</div>
+          <div class="tl-tags"><span class="tag-e">David engaged</span><span class="tag-y">Laura engaged</span></div>
+        </div>
+      </div>
+      <div class="tl-item" data-week="Week 2">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Week 2</div>
+          <div class="tl-title">Executive Sponsor Call + Reference Calls</div>
+          <div class="tl-body">Yuno VP/CEO call with Laura — Series C framing. Priya conducts reference calls with 2 Yuno LatAm customers. Security/compliance package to David.</div>
+          <div class="tl-tags"><span class="tag-e">Exec alignment</span><span class="tag-g">References done</span></div>
+        </div>
+      </div>
+      <div class="tl-item" data-week="Week 3">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Week 3</div>
+          <div class="tl-title">Commercial Proposal to All Three Stakeholders</div>
+          <div class="tl-body">Present final pricing, approval rate SLAs, migration plan, and contract structure to Priya + David + Laura together.</div>
+          <div class="tl-tags"><span class="tag-y">Key milestone</span></div>
+        </div>
+      </div>
+      <div class="tl-item" data-week="Weeks 4–6">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Weeks 4–6</div>
+          <div class="tl-title">Legal Review + Pilot Scoping</div>
+          <div class="tl-body">MSA/DPA negotiation. Shadow mode pilot scope: Brazil + Mexico. Document go-live criteria. Get David's team on integration timeline.</div>
+          <div class="tl-tags"><span class="tag-e">Legal/Technical</span></div>
+        </div>
+      </div>
+      <div class="tl-item" data-week="Weeks 7–8">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week">Weeks 7–8</div>
+          <div class="tl-title">Final Negotiation</div>
+          <div class="tl-body">Pricing negotiation with Laura. Finalize SLAs, exit clause, Phase 2 right-of-first-negotiation clause. Involve Yuno VP Sales if needed.</div>
+          <div class="tl-tags"><span class="tag-y">Commercial</span></div>
+        </div>
+      </div>
+      <div class="tl-item win-item" data-week="Weeks 9–10">
+        <div class="tl-dot win-dot"></div>
+        <div class="tl-content">
+          <div class="tl-week" style="color:#00E5A0">Weeks 9–10</div>
+          <div class="tl-title" style="color:#00E5A0">✓ CONTRACT SIGNATURE</div>
+          <div class="tl-body">Signed MSA + SOW. Shadow mode live in Brazil + Mexico. Approval rate baseline established before dLocal expiry.</div>
+          <div class="tl-tags"><span class="tag-win">WIN 🎉</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 7: RISKS ── -->
+  <section class="section" id="sec7">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 07</div>
+      <div class="sec-title">Risk Register</div>
+      <div class="sec-sub">What could go wrong, and how we prevent it before it becomes a deal-killer.</div>
+    </div>
+
+    <div class="risk-list">
+      <div class="risk-item high">
+        <div class="risk-sev-bar"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">David chooses Stripe orchestration</div><span class="risk-badge high-badge">HIGH · Deal Killer</span></div>
+          <div class="risk-mitigation">Week 1 SE technical deep-dive with live routing demo. Ask Stripe to answer: "What local acquirers do you use in Mexico? What approval rate SLAs do you offer?" They can't answer well. Let the contrast do the work.</div>
+        </div>
+      </div>
+      <div class="risk-item high">
+        <div class="risk-sev-bar"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">Laura blocks on migration cost / Series C distraction</div><span class="risk-badge high-badge">HIGH · Deal Killer</span></div>
+          <div class="risk-mitigation">Phase 1 scope: LatAm/SEA only, Stripe untouched. 90-day exit clause removes financial risk. Executive sponsor call in Week 2. Frame as "Series C story" — clean unit economics before fundraising.</div>
+        </div>
+      </div>
+      <div class="risk-item high">
+        <div class="risk-sev-bar"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">dLocal wins retention with discount + SLA promise</div><span class="risk-badge high-badge">HIGH · Deal Killer</span></div>
+          <div class="risk-mitigation">Pressure dLocal to commit approval rate SLAs in writing with fee credits. Their cross-border model structurally cannot guarantee 82%+ in Mexico. Use that contrast with Priya — "They won't put it in a contract. We will."</div>
+        </div>
+      </div>
+      <div class="risk-item medium">
+        <div class="risk-sev-bar" style="background: var(--gold)"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">Engineering bandwidth delays migration timeline</div><span class="risk-badge med-badge">MEDIUM</span></div>
+          <div class="risk-mitigation">Shadow mode minimizes FlexiCart engineering involvement. SE does heavy lifting. Quantify upfront: "15–20 person-days." Offer to scope the sprint plan so David can budget before signing.</div>
+        </div>
+      </div>
+      <div class="risk-item medium">
+        <div class="risk-sev-bar" style="background: var(--gold)"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">Brazil PIX dominance reduces approval rate upside</div><span class="risk-badge med-badge">MEDIUM</span></div>
+          <div class="risk-mitigation">Model this proactively. If Brazil is 70%+ PIX, pivot to payment method expansion (iDEAL in Europe, SEA wallet optimization) and cost savings as primary levers. Don't let a model assumption become a credibility problem.</div>
+        </div>
+      </div>
+      <div class="risk-item low">
+        <div class="risk-sev-bar" style="background: var(--green)"></div>
+        <div class="risk-body-content">
+          <div class="risk-header-row"><div class="risk-title">Stripe has volume commitment from FlexiCart</div><span class="risk-badge low-badge">LOW · Discover Wk 1</span></div>
+          <div class="risk-mitigation">Phase 1 doesn't touch Stripe regardless. If a volume commitment exists, it affects Phase 2 timing only — align North America conversation to Stripe contract renewal date.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="win-definition">
+      <div class="wd-label">DEFINITION OF WIN</div>
+      <div class="wd-items">
+        <div class="wd-item">✓ Signed MSA covering LatAm + SEA</div>
+        <div class="wd-item">✓ Shadow mode live in Brazil + Mexico before dLocal expiry</div>
+        <div class="wd-item">✓ Laura has approved the budget</div>
+        <div class="wd-item">✓ Phase 2 right-of-first-negotiation clause in contract</div>
+      </div>
+      <div class="wd-thesis">"FlexiCart has a $2M/year problem in LatAm and SEA. dLocal's 90-day deadline gives us a clean entry. Stripe stays untouched. Phase 2 is already scoped in the contract."</div>
+    </div>
+  </section>
+
+  <!-- ── 8: EMAILS ── -->
+  <section class="section" id="sec8">
+    <div class="sec-header">
+      <div class="sec-eyebrow">Section 08 · Deal Close</div>
+      <div class="sec-title">Post-Meeting Email Drafts</div>
+      <div class="sec-sub">Send these within 2 hours of the all-hands meeting. From <span class="electric-text">deals@flexicart.xyz.yuno</span></div>
+    </div>
+
+    <div class="email-tabs">
+      <button class="etab active" data-etab="email-priya">Priya — Champion</button>
+      <button class="etab" data-etab="email-david">David — CTO</button>
+      <button class="etab" data-etab="email-laura">Laura — CFO</button>
+    </div>
+
+    <!-- PRIYA EMAIL -->
+    <div class="email-panel active" id="email-priya">
+      <div class="email-composer">
+        <div class="ec-field"><span class="ec-label">From:</span><span class="ec-val">ae@flexicart.xyz.yuno</span></div>
+        <div class="ec-field"><span class="ec-label">To:</span><span class="ec-val">p.kapoor@flexicart.com</span></div>
+        <div class="ec-field"><span class="ec-label">Subject:</span><span class="ec-val">Yuno × FlexiCart — Approval Rate SLA Proposal + Next Steps</span></div>
+        <div class="ec-divider"></div>
+        <div class="ec-body" id="body-priya" contenteditable="true">Hi Priya,
+
+Thank you for the time today — this was exactly the conversation we needed to have.
+
+I want to follow up on the approval rate commitment we discussed. To be direct: Yuno is prepared to include the following in the contract as hard performance SLAs with fee credits if missed:
+
+  • Mexico (card transactions): ≥ 82% approval rate within 90 days of go-live
+  • Colombia: ≥ 78% within 90 days
+  • Brazil (card transactions): ≥ 84% within 90 days
+
+These aren't "improvement projects" — they're contractual obligations with financial consequences for Yuno if we don't deliver.
+
+On migration risk: as discussed, we run in shadow mode alongside dLocal for 2–4 weeks before any live traffic switches. Your team controls every go/no-go decision. We're not asking you to flip a switch — we're asking you to let us prove the routing logic before you commit.
+
+Next step from my end: I'm sending over two customer references this week — both LatAm subscription merchants who made a similar migration from cross-border to Yuno local acquiring. I'd encourage you to ask them directly about the approval rate timeline and what we delivered vs. promised.
+
+One request: can you set up 30 minutes with Laura and me early next week to walk through the financial model together? I want to make sure she has the same context you do.
+
+Looking forward to it.
+
+Best,
+[Your Name]
+Senior Account Executive, Yuno
+ae@flexicart.xyz.yuno | +1 (512) 000-0000</div>
+        <div class="ec-actions">
+          <button class="ec-btn-copy" onclick="copyEmail('body-priya')">📋 Copy Email</button>
+          <button class="ec-btn-send" onclick="fakeSend('priya')">✉️ Mark as Sent</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAVID EMAIL -->
+    <div class="email-panel" id="email-david">
+      <div class="email-composer">
+        <div class="ec-field"><span class="ec-label">From:</span><span class="ec-val">ae@flexicart.xyz.yuno</span></div>
+        <div class="ec-field"><span class="ec-label">To:</span><span class="ec-val">d.chen@flexicart.com</span></div>
+        <div class="ec-field"><span class="ec-label">Subject:</span><span class="ec-val">Yuno API + Integration Spec — For Your Review</span></div>
+        <div class="ec-divider"></div>
+        <div class="ec-body" id="body-david" contenteditable="true">Hi David,
+
+Thanks for the candid conversation today — I appreciated the technical depth.
+
+A few things I promised to follow up on:
+
+1. API Documentation & Sandbox Access
+   I've set up a sandbox environment for your team: https://sandbox.yuno.com/flexicart-demo
+   Credentials in the attached doc. This includes our full REST API spec, Node/Python/Go SDKs, and a pre-configured routing ruleset for Mexico and Brazil so you can see the local acquirer routing logic before we touch any production traffic.
+
+2. Integration Effort Estimate
+   Based on what you described about your architecture (token vault on Stripe, dLocal direct integration, PayU via custom retry logic), I estimate Phase 1 migration at 15–20 engineering days for your team. Our Solutions Engineer [Name] will be hands-on throughout — the heavy lifting stays with us.
+
+3. Your Question About Stripe Orchestration
+   I want to give this a fair answer rather than a sales pitch. Stripe's orchestration routes to Stripe-preferred acquirers. For your North American volume, that's fine — and that's exactly why we're not touching Stripe in Phase 1. For LatAm, the structural issue is that no Stripe-connected orchestration layer gives you a locally-domiciled Mexican acquirer. That's not a feature gap — it's a business model constraint.
+
+4. Security Package
+   Attached: SOC 2 Type II (March 2025), PCI-DSS Level 1 Attestation, Pentest Summary (December 2024), and LGPD/GDPR data residency documentation.
+
+Can we do a 1-hour follow-up with you and [SE Name] next week to walk through the sandbox and answer any technical questions before the full stakeholder meeting?
+
+Best,
+[Your Name]
+Senior Account Executive, Yuno
+ae@flexicart.xyz.yuno | +1 (512) 000-0000</div>
+        <div class="ec-actions">
+          <button class="ec-btn-copy" onclick="copyEmail('body-david')">📋 Copy Email</button>
+          <button class="ec-btn-send" onclick="fakeSend('david')">✉️ Mark as Sent</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAURA EMAIL -->
+    <div class="email-panel" id="email-laura">
+      <div class="email-composer">
+        <div class="ec-field"><span class="ec-label">From:</span><span class="ec-val">ae@flexicart.xyz.yuno</span></div>
+        <div class="ec-field"><span class="ec-label">To:</span><span class="ec-val">l.mendes@flexicart.com</span></div>
+        <div class="ec-field"><span class="ec-label">Subject:</span><span class="ec-val">FlexiCart × Yuno — Financial Model + Proposed Contract Terms</span></div>
+        <div class="ec-divider"></div>
+        <div class="ec-body" id="body-laura" contenteditable="true">Hi Laura,
+
+Thank you for your time today — I found your directness refreshing and I want to match it.
+
+Attached is the financial model we walked through, including all assumptions so your team can stress-test them. The headline numbers:
+
+  • Year 1 Cost Savings (LatAm + SEA only): $1,023K
+  • Year 1 Recovered Platform Revenue (approval rates): $872K
+  • Year 1 Churn Reduction (retry logic): $504K
+  • Year 1 Engineering Savings: $200K
+  • MINUS Yuno Fees (~0.5% on $118M): −$590K
+  • ———————————————————
+  • NET Year 1 Impact: ~$2.0M
+
+North America (Stripe) is not in scope. This is entirely LatAm and SEA.
+
+On contract terms — what I'm proposing:
+  • 24-month term (not 36) to reduce your commitment risk
+  • Monthly billing on actual TPV — no fixed minimum in first 90 days
+  • 90-day termination-for-cause clause with no penalty if migration KPIs aren't met
+  • Performance SLAs on approval rates (Mexico ≥82%, Colombia ≥78%, Brazil cards ≥84%) with fee credits if missed
+  • Right-of-first-negotiation for North America in Month 9
+
+One ask: I'd like to arrange 30 minutes between you and our CEO in the next two weeks — not to pitch, but because I think it's worth having a direct conversation about Yuno's funding position and roadmap ahead of your Series C. That conversation should happen at the leadership level.
+
+Happy to discuss any of this on a call.
+
+Best,
+[Your Name]
+Senior Account Executive, Yuno
+ae@flexicart.xyz.yuno | +1 (512) 000-0000</div>
+        <div class="ec-actions">
+          <button class="ec-btn-copy" onclick="copyEmail('body-laura')">📋 Copy Email</button>
+          <button class="ec-btn-send" onclick="fakeSend('laura')">✉️ Mark as Sent</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEND STATUS -->
+    <div class="send-status" id="sendStatus">
+      <div class="ss-item" id="ss-priya"><div class="ss-dot pending"></div>Priya Kapoor</div>
+      <div class="ss-item" id="ss-david"><div class="ss-dot pending"></div>David Chen</div>
+      <div class="ss-item" id="ss-laura"><div class="ss-dot pending"></div>Laura Mendes</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confettiCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none;"></canvas>
+
+<!-- DEAL CLOSED OVERLAY -->
+<div class="deal-overlay" id="dealOverlay" style="display:none;">
+  <div class="deal-overlay-content">
+    <div class="deal-overlay-emoji">🎉</div>
+    <div class="deal-overlay-title">DEAL CLOSED!</div>
+    <div class="deal-overlay-sub">FlexiCart × Yuno — $4M+ TCV</div>
+    <div class="deal-overlay-metrics">
+      <div class="dom">$<span class="do-count" data-target="4">0</span>M+ TCV Locked</div>
+      <div class="dom">$<span class="do-count" data-target="2">0</span>M Net Y1 Impact</div>
+      <div class="dom"><span class="do-count" data-target="10">0</span> Countries Live</div>
+    </div>
+    <button class="deal-overlay-close" onclick="closeDealOverlay()">Continue ✓</button>
+  </div>
+</div>
+
+<script>// ═══════════════════════════════════════════════════
+// YUNO × FLEXICART DEAL STRATEGY — Interactive App
+// ═══════════════════════════════════════════════════
+
+// Revenue per section (Yuno's orchestration revenue contribution)
+const SECTION_REVENUE = {
+  0: 0,
+  1: 295000,   // Qualification — $295K (LatAm cost savings partial)
+  2: 180000,   // Stakeholders — $180K (deal structure clarity)
+  3: 590000,   // Financial Model — $590K (Yuno annual fee Year 1)
+  4: 210000,   // Approval rates — $210K (recovered revenue share)
+  5: 320000,   // Objections — $320K (competitive displacement)
+  6: 440000,   // 90-Day Plan — $440K (deal closure certainty)
+  7: 150000,   // Risk Register — $150K (risk-adjusted value)
+  8: 815000    // Emails — $815K (deal signed, fees flowing)
+};
+
+const SECTION_NAMES = [
+  'Executive Summary', 'Deal Qualification', 'Stakeholder Strategy',
+  'Financial Model', 'Approval Rate Analysis', 'Objection Handling',
+  '90-Day Deal Plan', 'Risk Register', 'Deal Emails'
+];
+
+const TOTAL_REVENUE = Object.values(SECTION_REVENUE).reduce((a, b) => a + b, 0);
+
+let visitedSections = new Set([0]);
+let currentSection = 0;
+let totalRevUnlocked = 0;
+let confettiRunning = false;
+let confettiParticles = [];
+let emailsSent = { priya: false, david: false, laura: false };
+
+// ─── INIT ───────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initHeroCanvas();
+  initNavigation();
+  initStakeholderTabs();
+  initEmailTabs();
+  initObjCards();
+  animateSection0();
+  animateDaysCounter();
+  updateRevenue(0, false);
+});
+
+// ─── NAVIGATION ─────────────────────────────────────
+function initNavigation() {
+  document.querySelectorAll('.nav-item, .pt-dot').forEach(el => {
+    el.addEventListener('click', () => {
+      const sec = parseInt(el.dataset.section);
+      goToSection(sec);
+    });
+  });
+}
+
+function goToSection(idx) {
+  if (idx < 0 || idx > 8) return;
+
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.pt-dot').forEach(d => d.classList.remove('active'));
+
+  // Show target
+  const sec = document.getElementById('sec' + idx);
+  if (sec) sec.classList.add('active');
+
+  document.querySelectorAll(`[data-section="${idx}"]`).forEach(el => el.classList.add('active'));
+
+  const wasNew = !visitedSections.has(idx);
+  if (wasNew) {
+    visitedSections.add(idx);
+    const rev = SECTION_REVENUE[idx] || 0;
+    if (rev > 0) {
+      showRevenueToast(SECTION_NAMES[idx], rev);
+      totalRevUnlocked += rev;
+      updateRevenue(totalRevUnlocked, true);
+    }
+
+    // Mark visited in nav
+    const navItem = document.querySelector(`.nav-item[data-section="${idx}"]`);
+    if (navItem) navItem.classList.add('visited');
+    const ptDot = document.querySelector(`.pt-dot[data-section="${idx}"]`);
+    if (ptDot) ptDot.classList.add('visited');
+
+    // Show checkmark
+    const chk = document.getElementById('chk' + idx);
+    if (chk) { chk.textContent = '✓'; chk.classList.add('show'); }
+  }
+
+  currentSection = idx;
+  updateProgressBar();
+
+  // Trigger section animations
+  setTimeout(() => animateSection(idx), 100);
+
+  // Check if all visited
+  if (visitedSections.size === 9 && !confettiRunning) {
+    setTimeout(triggerDealClosed, 600);
+  }
+}
+
+function updateProgressBar() {
+  const pct = (visitedSections.size / 9) * 100;
+  const fill = document.getElementById('ptBarFill');
+  if (fill) fill.style.width = pct + '%';
+}
+
+// ─── REVENUE COUNTER ────────────────────────────────
+function updateRevenue(total, animate) {
+  const revEl = document.getElementById('revCounter');
+  const revSidebar = document.getElementById('revSidebarVal');
+  const revFill = document.getElementById('revFill');
+
+  if (animate) {
+    animateCount(revEl, total, '$', 'K', true);
+    animateCount(revSidebar, total, '$', 'K', true);
+  } else {
+    revEl.textContent = formatRevenue(total);
+    revSidebar.textContent = formatRevenue(total);
+  }
+
+  if (revFill) {
+    revFill.style.width = (total / TOTAL_REVENUE * 100) + '%';
+  }
+}
+
+function formatRevenue(val) {
+  if (val >= 1000000) return '$' + (val / 1000000).toFixed(2) + 'M';
+  if (val >= 1000) return '$' + Math.round(val / 1000) + 'K';
+  return '$' + val;
+}
+
+function animateCount(el, target, prefix, suffix, isRevenue) {
+  if (!el) return;
+  const start = 0;
+  const duration = 1200;
+  const startTime = performance.now();
+  function update(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(ease * target);
+    if (isRevenue) {
+      el.textContent = formatRevenue(current);
+    } else {
+      el.textContent = prefix + current + suffix;
+    }
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ─── TOAST ───────────────────────────────────────────
+function showRevenueToast(section, amount) {
+  const toast = document.getElementById('revToast');
+  const title = document.getElementById('revToastTitle');
+  const val = document.getElementById('revToastVal');
+  if (!toast) return;
+  title.textContent = section + ' Unlocked!';
+  val.textContent = '+' + formatRevenue(amount);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ─── SECTION ANIMATIONS ─────────────────────────────
+function animateSection(idx) {
+  if (idx === 0) animateSection0();
+  if (idx === 1) animateSection1();
+  if (idx === 3) animateSection3();
+  if (idx === 4) animateSection4();
+}
+
+function animateSection0() {
+  document.querySelectorAll('.count-up').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const startTime = performance.now();
+    const duration = 1600;
+    function update(now) {
+      const p = Math.min((now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(ease * target);
+      if (p < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+function animateSection1() {
+  document.querySelectorAll('.fit-score-bar').forEach(bar => {
+    const w = bar.style.width;
+    bar.style.width = '0%';
+    setTimeout(() => { bar.style.width = w; }, 200);
+  });
+}
+
+function animateSection3() {
+  document.querySelectorAll('.bm-count').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const startTime = performance.now();
+    const duration = 1400;
+    function update(now) {
+      const p = Math.min((now - startTime) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(ease * target);
+      if (p < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+function animateSection4() {
+  document.querySelectorAll('.ab-row').forEach((row, i) => {
+    const cur = parseInt(row.dataset.current);
+    const tgt = parseInt(row.dataset.target);
+    const fillCur = row.querySelector('.ab-fill-current');
+    const fillTgt = row.querySelector('.ab-fill-target');
+    setTimeout(() => {
+      if (fillTgt) fillTgt.style.width = tgt + '%';
+      setTimeout(() => {
+        if (fillCur) fillCur.style.width = cur + '%';
+      }, 200);
+    }, i * 80);
+  });
+}
+
+function animateDaysCounter() {
+  const el = document.getElementById('daysCounter');
+  if (!el) return;
+  let count = 0;
+  const target = 90;
+  const interval = setInterval(() => {
+    count += 3;
+    if (count >= target) { count = target; clearInterval(interval); }
+    el.textContent = count;
+  }, 20);
+}
+
+// ─── STAKEHOLDER TABS ────────────────────────────────
+function initStakeholderTabs() {
+  document.querySelectorAll('.stab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.stab;
+      document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.stab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.getElementById('stab-' + tabId);
+      if (panel) panel.classList.add('active');
+    });
+  });
+}
+
+// ─── EMAIL TABS ──────────────────────────────────────
+function initEmailTabs() {
+  document.querySelectorAll('.etab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.etab;
+      document.querySelectorAll('.etab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.email-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.add('active');
+    });
+  });
+}
+
+// ─── OBJECTION CARDS ─────────────────────────────────
+function initObjCards() {
+  document.querySelectorAll('.obj-card').forEach(card => {
+    card.querySelector('.obj-card-header').addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+  });
+}
+
+// ─── EMAIL ACTIONS ───────────────────────────────────
+function copyEmail(bodyId) {
+  const el = document.getElementById(bodyId);
+  if (!el) return;
+  const text = el.textContent || el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    showRevenueToast('Email copied!', 0);
+  }).catch(() => {
+    const tmp = document.createElement('textarea');
+    tmp.value = text;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    document.body.removeChild(tmp);
+  });
+}
+
+function fakeSend(person) {
+  emailsSent[person] = true;
+  const btn = event.target;
+  btn.textContent = '✓ Sent!';
+  btn.classList.add('sent');
+
+  const dot = document.querySelector('#ss-' + person + ' .ss-dot');
+  if (dot) { dot.classList.remove('pending'); dot.classList.add('sent'); }
+
+  // Check if all 3 sent
+  if (emailsSent.priya && emailsSent.david && emailsSent.laura) {
+    setTimeout(() => {
+      showRevenueToast('All emails sent! Deal closing!', 815000);
+      if (!visitedSections.has(8) || !confettiRunning) {
+        setTimeout(triggerDealClosed, 1500);
+      }
+    }, 600);
+  }
+}
+
+// ─── DEAL CLOSED ─────────────────────────────────────
+function triggerDealClosed() {
+  if (confettiRunning) return;
+  confettiRunning = true;
+  const overlay = document.getElementById('dealOverlay');
+  const canvas = document.getElementById('confettiCanvas');
+  if (overlay) overlay.style.display = 'flex';
+  if (canvas) {
+    canvas.style.display = 'block';
+    startConfetti(canvas);
+  }
+
+  // Animate overlay metrics
+  setTimeout(() => {
+    document.querySelectorAll('.do-count').forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const startTime = performance.now();
+      const duration = 1200;
+      function update(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+        if (p < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    });
+  }, 300);
+}
+
+function closeDealOverlay() {
+  const overlay = document.getElementById('dealOverlay');
+  const canvas = document.getElementById('confettiCanvas');
+  if (overlay) overlay.style.display = 'none';
+  if (canvas) canvas.style.display = 'none';
+  confettiRunning = false;
+  confettiParticles = [];
+}
+
+// ─── CONFETTI ────────────────────────────────────────
+function startConfetti(canvas) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#00D4FF','#00E5A0','#F5A623','#FF5C6C','#FFFFFF','#7B9BB8'];
+  confettiParticles = [];
+
+  for (let i = 0; i < 200; i++) {
+    confettiParticles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 8 + 3,
+      d: Math.random() * 200 + 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltAngle: 0,
+      tiltAngleIncrement: (Math.random() * 0.1) + 0.05,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle',
+      vx: (Math.random() - 0.5) * 3,
+      vy: Math.random() * 4 + 2,
+    });
+  }
+
+  let running = true;
+  let frameCount = 0;
+
+  function draw() {
+    if (!confettiRunning) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frameCount++;
+
+    confettiParticles.forEach(p => {
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.85;
+
+      if (p.shape === 'rect') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.tiltAngle);
+        ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+        ctx.restore();
+      } else {
+        ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      p.tiltAngle += p.tiltAngleIncrement;
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(frameCount * 0.01 + p.d) * 0.5;
+      p.tilt = Math.sin(p.tiltAngle) * 15;
+
+      if (p.y > canvas.height + 20) {
+        p.y = -10;
+        p.x = Math.random() * canvas.width;
+      }
+    });
+
+    ctx.globalAlpha = 1;
+
+    if (frameCount < 400) {
+      requestAnimationFrame(draw);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  draw();
+}
+
+// ─── HERO CANVAS ─────────────────────────────────────
+function initHeroCanvas() {
+  const canvas = document.getElementById('heroCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const nodes = [];
+  for (let i = 0; i < 60; i++) {
+    nodes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 2 + 0.5,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Connections
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(0,212,255,${0.06 * (1 - dist / 120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Nodes
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(0,212,255,0.25)';
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+      if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ─── KEYBOARD NAV ────────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    goToSection(Math.min(currentSection + 1, 8));
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    goToSection(Math.max(currentSection - 1, 0));
+  }
+  if (e.key === 'Escape') {
+    closeDealOverlay();
+  }
+});
+</script>
+</body>
+</html>
